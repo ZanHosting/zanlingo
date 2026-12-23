@@ -12,9 +12,9 @@ use function max;
 use function min;
 
 /**
- * The calendar a language writes its dates in, on the web: Persian the
- * Solar Hijri one, Thai the Buddhist year, every other language the
- * Gregorian. Days are counted in UTC.
+ * Calendar used by a language when displaying web dates: Solar Hijri for
+ * Persian, Buddhist year for Thai, and Gregorian for all other languages.
+ * Days are calculated in UTC.
  */
 enum Calendar
 {
@@ -25,7 +25,7 @@ enum Calendar
     /** Unix day 0 (1 January 1970) as a Julian day number. */
     private const int UNIX_EPOCH_JULIAN_DAY = 2_440_588;
 
-    /** The years where the Solar Hijri leap cycle changes (the jalaali algorithm's breaks). */
+    /** Years where the Solar Hijri leap cycle shifts (break points in the jalaali algorithm). */
     private const array SOLAR_HIJRI_BREAKS = [
         -61,
         9,
@@ -49,7 +49,7 @@ enum Calendar
         3178,
     ];
 
-    /** The calendar's name in Unicode's locale extension (-u-ca-), as a browser's Intl.DateTimeFormat reads it. */
+    /** Unicode locale extension calendar identifier (`-u-ca-`), matching `Intl.DateTimeFormat`. */
     public function unicodeName(): string
     {
         return match ($this) {
@@ -59,7 +59,7 @@ enum Calendar
         };
     }
 
-    /** The day `$pointInTime` falls on, in UTC. */
+    /** Converts `$pointInTime` to a calendar date in UTC. */
     public function dateOf(PointInTime $pointInTime): CalendarDate
     {
         $unixSeconds = $pointInTime->unixSeconds();
@@ -88,9 +88,9 @@ enum Calendar
     }
 
     /**
-     * The Solar Hijri date of a Julian day: its year starts on the day of
-     * the March equinox found by the jalaali leap rule (Borkowski's
-     * algorithm, as Iran's official calendar computes it for 1178 to 3177).
+     * Converts a Julian day number to a Solar Hijri date. Each year starts on
+     * the March equinox computed via Borkowski's leap rule (matching Iran's
+     * official calendar for years 1178 to 3177).
      */
     private static function solarHijri(
         int $julianDay,
@@ -144,9 +144,8 @@ enum Calendar
     }
 
     /**
-     * @return array{int, int} For Solar Hijri `$year`: where it sits in its
-     *     leap cycle (0 is a leap year) and the March day of the Gregorian
-     *     year its new year falls in.
+     * @return array{int, int} Returns the position in the leap cycle (0 is a leap year)
+     *     and the Gregorian March day on which Solar Hijri `$year` begins.
      */
     private static function solarHijriYear(int $year, int $gregorianYear): array
     {
@@ -201,7 +200,7 @@ enum Calendar
         return [$leap === -1 ? 4 : $leap, $march];
     }
 
-    /** The Julian day number of a Gregorian date. */
+    /** Computes the Julian day number for a Gregorian date. */
     private static function julianDayOf(int $year, int $month, int $day): int
     {
         $julianDay =

@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace ZanHosting\ZanLingo\_dto;
 
 /**
- * An amount of money inside a text's bracket, written in the sentence's
- * own language as ZanLingo::readableMoney() writes it ("12.00 USD",
- * "12,00 USD", "1,200 JPY"): the amount in the language's digits,
- * grouping and decimal mark, with as many decimals as its currency has,
- * then the currency's ISO 4217 code, never a symbol.
+ * A monetary amount passed into a placeholder, formatted in the surrounding
+ * sentence's language using `ZanLingo::readableMoney()` ("12.00 USD", "12,00 USD",
+ * "1,200 JPY")—digits, grouping, decimal mark, and ISO 4217 code, never a symbol.
  */
 final readonly class ReadableMoney
 {

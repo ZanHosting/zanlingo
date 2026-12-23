@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace ZanHosting\ZanLingo\_interface;
 
 /**
- * The attribute that says whose texts an enum names, the first of their
- * scopes: every text enum carries exactly one. ZanLingo gives packages
- * theirs (PackageTexts); an application that uses ZanLingo declares its
- * own, such as one per site.
+ * Attribute declaring the owner (first scope) of a text enum. Every text enum
+ * must carry exactly one. Packages use `PackageTexts`; host applications define
+ * their own (such as one per site).
  */
 interface LocalizedStringOwner
 {
-    /** The owner: a key the application gives, or a package's (LocalizedStringMap::packageOwner()). */
+    /** Returns the owner key—either an application key or a package owner (`LocalizedStringMap::packageOwner()`). */
     public string $owner { get; }
 }

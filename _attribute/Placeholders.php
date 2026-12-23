@@ -9,9 +9,9 @@ use ZanHosting\ZanLingo\_interface\PlaceholderName;
 use function array_values;
 
 /**
- * The values a text takes, each in its bracket, in the order a translation tool
- * lists them: its words are written knowing exactly these, and saving
- * refuses a bracket the text doesn't take. A text without it takes none.
+ * Declares the allowed placeholders for a text, in the order a translation tool
+ * lists them. Saving rejects any placeholder not listed here. Strings without
+ * this attribute accept no placeholders.
  */
 #[Attribute(Attribute::TARGET_CLASS_CONSTANT)]
 final readonly class Placeholders

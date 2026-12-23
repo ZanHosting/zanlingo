@@ -8,11 +8,9 @@ use ZanHosting\ZanLingo\_enum\LocalizedStringPart;
 use ZanHosting\ZanLingo\_interface\LocalizedString;
 
 /**
- * A text with its count or values, written in the reader's language where
- * it is used, or a part of a name other than what it is called: a field's
- * help. A text that takes nothing is named by its case alone (a
- * LocalizedString) wherever words are taken, and is written as what the
- * case is called (its map's first part).
+ * References a localized string along with its count, placeholder values, or a
+ * secondary part (such as a field's help text). Strings without parameters can
+ * be passed directly as their `LocalizedString` enum case.
  */
 final readonly class LocalizedText
 {

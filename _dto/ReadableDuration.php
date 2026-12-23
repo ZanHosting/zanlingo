@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace ZanHosting\ZanLingo\_dto;
 
 /**
- * How long a span is inside a text's bracket, in its largest whole unit,
- * written in the sentence's own language ("3 days"), as
- * ZanLingo::readableDuration() writes it.
+ * A duration passed into a placeholder, formatted in its largest whole unit in
+ * the surrounding sentence's language using `ZanLingo::readableDuration()` ("3 days").
  */
 final readonly class ReadableDuration
 {

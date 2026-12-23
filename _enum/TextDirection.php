@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ZanHosting\ZanLingo\_enum;
 
-/** Which way a language reads: a page's `dir`. */
+/** Reading direction for a language (used for HTML `dir`). */
 enum TextDirection: string
 {
     case LEFT_TO_RIGHT = 'ltr';

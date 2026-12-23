@@ -7,8 +7,8 @@ namespace ZanHosting\ZanLingo\_attribute;
 use Attribute;
 
 /**
- * A field whose help, under it on every form, is its description, so it
- * has no help of its own. Its enum's names must all have a description.
+ * Marks a field whose description also serves as its help text on forms, so it
+ * has no separate help entry. Every field in the enum must have a description.
  */
 #[Attribute(Attribute::TARGET_CLASS_CONSTANT)]
 final readonly class HelpIsDescription {}

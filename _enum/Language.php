@@ -18,16 +18,14 @@ use function substr;
 use const STR_PAD_LEFT;
 
 /**
- * A language ZanLingo writes texts in, picked on 2026-11-07 from the
- * languages the world's internet users would rather read: the top twenty,
- * plus Portugal's Portuguese and Traditional Chinese. Each is stored as a
- * small integer, its value, and named everywhere else by its language tag
- * (BCP 47), as `hreflang`, `<html lang>` and `Content-Language` write it.
- * A language with two versions gives the larger one the plain code, since
- * hreflang takes no UN region numbers (es-419).
- * Each case carries its language's rules: Unicode's plural rule (CLDR),
- * how it writes a whole number, which way it reads, and its calendar.
- * Which of them a site draws its pages in is the site's to say.
+ * Languages supported by ZanLingo (selected on 2026-11-07 from the top twenty
+ * languages by internet users, plus European Portuguese and Traditional Chinese).
+ * Each case is stored as a small integer and identified externally by its BCP 47
+ * tag (used in `hreflang`, `<html lang>`, and `Content-Language`). When a
+ * language has two variants, the larger variant uses the plain code because
+ * `hreflang` does not accept UN M.49 region codes (`es-419`). Each case carries
+ * its CLDR plural rules, integer formatting, text direction, and calendar.
+ * Which of these languages a site renders its pages in is up to the site.
  */
 enum Language: int implements SameInEveryLanguage
 {
@@ -97,7 +95,7 @@ enum Language: int implements SameInEveryLanguage
         '9' => '৯',
     ];
 
-    /** The language tag (BCP 47), as hreflang, `<html lang>` and Content-Language write it. */
+    /** BCP 47 language tag used for `hreflang`, `<html lang>`, and `Content-Language`. */
     public function tag(): string
     {
         return match ($this) {
@@ -127,10 +125,9 @@ enum Language: int implements SameInEveryLanguage
     }
 
     /**
-     * The tag a person's language is given as to other apps (OpenID
-     * Connect's `locale`): its tag, with the region named where the plain
-     * tag would read as the language in general rather than this version
-     * of it (es-419, pt-BR). Language::forTag() reads it back.
+     * OpenID Connect `locale` tag shared with other apps, including the region
+     * when a plain tag would be ambiguous (e.g., `es-419`, `pt-BR`). Accepted
+     * back by `Language::forTag()`.
      */
     public function localeTag(): string
     {
@@ -161,11 +158,7 @@ enum Language: int implements SameInEveryLanguage
         };
     }
 
-    /**
-     * The locale Open Graph names it by (`og:locale`), as `ll_TT`, from
-     * the list the link previews of social sites read, for a page in this
-     * language: an identifier, the same in every language.
-     */
+    /** Open Graph `og:locale` identifier (`ll_TT`) used for social link previews. */
     public function openGraphLocale(): string
     {
         return match ($this) {
@@ -194,10 +187,7 @@ enum Language: int implements SameInEveryLanguage
         };
     }
 
-    /**
-     * Its name in itself, as a language picker lists it: the same in every
-     * language, so it is not a localized string.
-     */
+    /** Autonym displayed in language pickers (identical across all locales, not a localized string). */
     public function ownName(): string
     {
         return match ($this) {
@@ -259,10 +249,7 @@ enum Language: int implements SameInEveryLanguage
         };
     }
 
-    /**
-     * What it puts between two sentences: nothing where a sentence's own
-     * full stop ends it (Chinese and Japanese), a space elsewhere.
-     */
+    /** Separator placed between joined sentences: empty for Chinese and Japanese, a space otherwise. */
     public function sentenceSeparator(): string
     {
         return match ($this) {
@@ -290,7 +277,7 @@ enum Language: int implements SameInEveryLanguage
         };
     }
 
-    /** The calendar its dates are written in. */
+    /** Returns the calendar used to format dates in this language. */
     public function calendar(): Calendar
     {
         return match ($this) {
@@ -321,8 +308,7 @@ enum Language: int implements SameInEveryLanguage
     }
 
     /**
-     * The plural category a whole number takes, by Unicode's rule for the
-     * language (CLDR 46, cardinal, integers: no digits after a point).
+     * Returns the CLDR plural category for integer `$count` (CLDR 46, cardinal integers).
      */
     public function pluralCategory(int $count): PluralCategory
     {
@@ -383,8 +369,8 @@ enum Language: int implements SameInEveryLanguage
     }
 
     /**
-     * @return list<PluralCategory> Every category a whole number can take in
-     *     the language: the rows a text with a count needs in it.
+     * @return list<PluralCategory> All plural categories integers can take in
+     *     this language (the rows required for a counted string).
      */
     public function pluralCategories(): array
     {
@@ -422,9 +408,8 @@ enum Language: int implements SameInEveryLanguage
     }
 
     /**
-     * A whole number as the language writes it in running text: its digits,
-     * its grouping and its minus sign, as Unicode's data has them (CLDR 48,
-     * checked against ICU 78 on 2026-11-07).
+     * Formats an integer using this language's digits, grouping, and minus sign
+     * (CLDR 48, verified against ICU 78 on 2026-11-07).
      */
     public function formatInteger(int $number): string
     {
@@ -440,11 +425,10 @@ enum Language: int implements SameInEveryLanguage
     }
 
     /**
-     * A number kept as a whole number of hundredths, thousandths and so on
-     * (an amount in its currency's minor unit), written as the language
-     * writes it in running text with `$decimals` digits after its decimal
-     * mark: its digits, its grouping, its decimal mark and its minus sign.
-     * With no decimals it is formatInteger()'s.
+     * Formats a fixed-point integer (such as currency minor units) with
+     * `$decimals` fractional digits using this language's digits, grouping,
+     * decimal mark, and minus sign. Delegates to `formatInteger()` when
+     * `$decimals` is 0.
      */
     public function formatDecimal(int $minorUnits, int $decimals): string
     {
@@ -469,9 +453,8 @@ enum Language: int implements SameInEveryLanguage
     }
 
     /**
-     * A whole number written in the language's digits without grouping, at
-     * least `$width` digits long (zeros in front), as dates and times write
-     * their parts: a year, a day, an hour's `09`.
+     * Formats an integer in this language's digits without grouping, left-padded
+     * with zeros to at least `$width` digits (for years, days, hours like `09`).
      */
     public function digits(int $number, int $width = 1): string
     {
@@ -486,9 +469,9 @@ enum Language: int implements SameInEveryLanguage
     }
 
     /**
-     * The language a BCP 47 tag asks for (en-US, es-MX, zh-TW, pt-BR), or
-     * null when it names none of these: the tag's own region or script
-     * picks between two versions of one language.
+     * Matches a BCP 47 tag (such as `en-US`, `es-MX`, `zh-TW`, `pt-BR`) to a
+     * supported language, or returns null if unsupported. The tag's region or
+     * script picks between two variants of the same language.
      */
     public static function forTag(string $tag): ?self
     {
@@ -562,7 +545,7 @@ enum Language: int implements SameInEveryLanguage
         return false;
     }
 
-    /** Latin digits grouped the language's way, still in Latin digits. */
+    /** Formats an integer with this language's grouping while keeping Latin digits. */
     private function group(string $digits): string
     {
         if (strlen(string: $digits) < 4) {
@@ -582,7 +565,7 @@ enum Language: int implements SameInEveryLanguage
         return $grouped;
     }
 
-    /** The mark between digit groups (CLDR's grouping symbol for the language's default digits). */
+    /** Digit-grouping symbol for this language's default numbering system (CLDR). */
     private function groupSeparator(): string
     {
         return match ($this) {
@@ -613,11 +596,10 @@ enum Language: int implements SameInEveryLanguage
     }
 
     /**
-     * The mark between a number's whole part and its fraction: a comma
-     * where the language groups with a point or a space, Persian's own
-     * mark with its own digits, a point elsewhere (CLDR's decimal symbol
-     * for the language's default digits, beside groupSeparator()). A
-     * form takes it where a person types a decimal (Format::DECIMAL).
+     * Decimal separator for this language's default numbering system (CLDR):
+     * a comma where grouping uses a period or space, Persian's decimal mark
+     * for Persian digits, and a period elsewhere. Forms use it where a person
+     * types a decimal (`Format::DECIMAL`).
      */
     public function decimalMark(): string
     {
@@ -678,7 +660,7 @@ enum Language: int implements SameInEveryLanguage
         };
     }
 
-    /** The minus sign; in a right-to-left language it is marked left-to-right, so it stays in front of the digits. */
+    /** Minus sign; prefixed with an LRM in RTL languages so it stays left of the digits. */
     private function minusSign(): string
     {
         return match ($this) {
@@ -707,10 +689,7 @@ enum Language: int implements SameInEveryLanguage
         };
     }
 
-    /**
-     * The digits nativeDigits() writes, by their name in Unicode's locale
-     * extension (-u-nu-), as a browser's Intl.NumberFormat reads it.
-     */
+    /** Unicode locale extension numbering system (`-u-nu-`), matching `Intl.NumberFormat`. */
     public function unicodeNumberingSystem(): string
     {
         return match ($this) {
@@ -740,7 +719,7 @@ enum Language: int implements SameInEveryLanguage
         };
     }
 
-    /** Latin digits in the language's own, where its readers expect them (CLDR's default numbering). */
+    /** Converts Latin digits to this language's default numbering system (CLDR). */
     private function nativeDigits(string $latinDigits): string
     {
         return match ($this) {

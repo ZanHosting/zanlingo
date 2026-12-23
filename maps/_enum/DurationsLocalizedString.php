@@ -9,11 +9,11 @@ use ZanHosting\ZanLingo\_attribute\PackageTexts;
 use ZanHosting\ZanLingo\_interface\LocalizedString;
 use ZanHosting\ZanLingo\ZanLingo;
 
-/** How long ago something happened, in its largest whole unit ("3 days"). */
+/** Relative duration templates using the largest whole unit ("3 days"). */
 #[PackageTexts(ZanLingo::class)]
 enum DurationsLocalizedString implements LocalizedString
 {
-    /** Under a second ago. */
+    /** Duration under one second ago. */
     case JUST_NOW;
     #[Counted]
     case YEARS;

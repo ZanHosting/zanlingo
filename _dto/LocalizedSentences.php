@@ -7,10 +7,9 @@ namespace ZanHosting\ZanLingo\_dto;
 use ZanHosting\ZanLingo\_interface\LocalizedString;
 
 /**
- * Several texts, each a whole sentence, that one bracket holds in turn:
- * ZanLingo writes each in the reader's language and joins them as that
- * language joins sentences (Language::sentenceSeparator()), such as a
- * password's warning and the suggestions after it.
+ * Multiple localized sentences rendered inside a single placeholder and joined
+ * using the reader's language separator (`Language::sentenceSeparator()`), such
+ * as a password warning followed by suggestions.
  */
 final readonly class LocalizedSentences
 {

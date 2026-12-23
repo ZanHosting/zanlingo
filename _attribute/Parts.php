@@ -9,11 +9,9 @@ use ZanHosting\ZanLingo\_enum\LocalizedStringPart;
 use ZanHosting\ZanLingo\_interface\LocalizedStringParts;
 
 /**
- * The parts a text enum's names have, where they are not those its kind
- * has by default (LocalizedStringMap::declaredBy()): those every name
- * has, in the order a translation tool shows them, then those a name has only
- * once their English is written, such as an operation's description
- * beside its summary.
+ * Overrides the default parts for a text enum (`LocalizedStringMap::declaredBy()`):
+ * required parts first (in translation-tool display order), followed by optional
+ * parts that appear only once their English text exists.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class Parts implements LocalizedStringParts

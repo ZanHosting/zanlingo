@@ -17,23 +17,20 @@ use ZanHosting\ZanLingo\_interface\LocalizedString;
 use ZanHosting\ZanLingo\_interface\PlaceholderName;
 
 /**
- * The brackets ZanLingo's own texts for quantities take: an amount of
- * money and its currency, and a size.
+ * Placeholders accepted by ZanLingo's built-in money and size strings.
  */
 enum QuantityPlaceholder: string implements PlaceholderName
 {
-    /** An amount of money, in the reader's digits, grouping and decimal mark. */
+    /** Monetary amount formatted with the reader's digits, grouping, and decimal mark. */
     case AMOUNT = 'amount';
-    /** A currency's ISO 4217 code, such as USD. */
+    /** ISO 4217 currency code, such as USD. */
     case CURRENCY = 'currency';
-    /** A size's number, in the reader's digits and decimal mark. */
+    /** Numeric size formatted with the reader's digits and decimal mark. */
     case SIZE = 'size';
 
     /**
-     * This bracket holding `$value`: a quantity, written the reader's way;
-     * a value shown as it is (Verbatim); or a text, a date, a moment, a
-     * duration, an amount of money or a size, written in the same language
-     * as the sentence around it.
+     * Binds `$value` to this placeholder: a locale-formatted integer, a verbatim
+     * value, or a localized string, date, timestamp, duration, money, or size.
      */
     public function holding(
         int|Verbatim|LocalizedString|LocalizedText|LocalizedSentences|ReadableDate|ReadableTime|ReadableDuration|ReadableMoney|ReadableBytes $value,

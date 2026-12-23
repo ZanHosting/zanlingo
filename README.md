@@ -14,7 +14,7 @@ Requires PHP 8.5 or newer with the extensions `ctype`, `filter`, `json`, `mbstri
 
 ## Usage
 
-### Build a catalog and resolve a text
+### Building a catalog and resolving text
 
 Built-in word maps (`Date`, `Durations`, `Money`, and `Bytes`) ship in `words/{de,en,es,ja,pt}.php` and are available through `ZanLingo::mapFolder()`.
 
@@ -38,7 +38,7 @@ echo $lingo->text(
 // "3 days"
 ```
 
-### Format dates, times, durations, money, and byte sizes
+### Formatting dates, times, durations, money, and byte sizes
 
 ```php
 use ZanHosting\ZanLingo\TimeZones;
@@ -59,7 +59,7 @@ echo $lingo->readableMoney(
 echo $lingo->readableBytes(bytes: 1572864, language: Language::ENGLISH);
 ```
 
-### Validate a package's word files
+### Validating word files
 
 ```php
 use ZanHosting\ZanLingo\LocalizedStringWordsCheck;

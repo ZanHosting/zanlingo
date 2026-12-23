@@ -7,11 +7,9 @@ namespace ZanHosting\ZanLingo\definition;
 use ZanHosting\ZanLingo\_interface\PlaceholderName;
 
 /**
- * What one text takes, as its map declares it: the values code hands it,
- * each in its bracket, and whether it has a count, which fills `{count}`
- * and gives it a row per plural form. Its words are written knowing
- * exactly these, and saving refuses a bracket the text doesn't take. A
- * text a map doesn't declare takes nothing.
+ * Declares what parameters a localized string accepts: allowed placeholders and
+ * whether it takes a count (which fills `{count}` and selects plural forms).
+ * Saving rejects any placeholder not declared here.
  */
 final readonly class LocalizedStringSpec
 {

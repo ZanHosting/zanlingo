@@ -11,15 +11,14 @@ use ZanHosting\ZanLingo\_interface\LocalizedString;
 use ZanHosting\ZanLingo\ZanLingo;
 
 /**
- * How dates and times are written, in every language: the order of a
- * date's parts, and each month's name as a date writes it. A month is its
- * number in the reader's calendar, so Persian's first month is Farvardin
- * and English's is Jan.
+ * Date and time templates for every language, including component order and
+ * month names. Month numbers follow the reader's calendar (for example, month
+ * 1 is Farvardin in Persian and Jan in English).
  */
 #[PackageTexts(ZanLingo::class)]
 enum DateLocalizedString implements LocalizedString
 {
-    /** A day, from {day}, {month_name} or {month_number}, and {year} ("15 Nov 2025"). */
+    /** Date formatted from `{day}`, `{month_name}` or `{month_number}`, and `{year}` ("15 Nov 2025"). */
     #[Placeholders(
         DateTimePlaceholder::DAY,
         DateTimePlaceholder::MONTH_NAME,
@@ -27,7 +26,7 @@ enum DateLocalizedString implements LocalizedString
         DateTimePlaceholder::YEAR,
     )]
     case READABLE_DATE;
-    /** A moment to the minute, from {date}, {hour} and {minute}, in UTC ("15 Nov 2025, 16:29 UTC"). */
+    /** Timestamp formatted to the minute from `{date}`, `{hour}`, and `{minute}` in UTC ("15 Nov 2025, 16:29 UTC"). */
     #[Placeholders(DateTimePlaceholder::DATE, DateTimePlaceholder::HOUR, DateTimePlaceholder::MINUTE)]
     case READABLE_TIME;
     case MONTH_1;

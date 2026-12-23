@@ -25,43 +25,39 @@ use function strlen;
 use function substr;
 
 /**
- * Every map of texts in the folders it is given, each declared by its
- * enum (LocalizedStringMap::declaredBy()): every text enum in their
- * `_enum` folders, at any depth, found as TableCatalog finds tables, so
- * no second list can miss one. Built once, when the worker starts: a
- * text's map is found by its enum, and a translation tool's audit compares
- * every map's names with the rows held. Two maps of one name with one
- * owner stop it.
+ * Discovers every localized string map declared by enums in the given folders
+ * (`LocalizedStringMap::declaredBy()`). Scans every `_enum` directory at any
+ * depth (just like TableCatalog discovers tables) so no separate registry can
+ * drift out of sync. Built once at worker startup; duplicate owner/map names
+ * throw immediately.
  */
 final readonly class LocalizedStringCatalog
 {
-    /** The folder a text enum is in, at any depth of one of the folders. */
+    /** Subdirectory containing text enums, matched at any depth. */
     private const string ENUM_FOLDER = '/_enum/';
 
-    /** @var array<string, array<string, LocalizedStringMap>> By owner, then map name, each in order. */
+    /** @var array<string, array<string, LocalizedStringMap>> Maps indexed by owner, then map name, sorted alphabetically. */
     public array $maps;
 
     /**
-     * @var array<string, array<string, int>> By owner, then map name: the
-     *     number of the map's first case. Every case the catalog declares
-     *     has a number, from 0, in the order of `$maps` and then of each
-     *     map's `caseNames`; a case's number is its map's first number
-     *     plus its position there. A reader that keeps something for each
-     *     case, such as a translation tool's count of what each language lacks,
-     *     keeps integers by it in place of names.
+     * @var array<string, array<string, int>> Starting case index for each map,
+     *     keyed by owner and map name. Every case in the catalog receives a
+     *     sequential integer starting at 0 in `$maps` and `caseNames` order,
+     *     allowing callers (such as translation audits) to track per-case data
+     *     in compact integer-indexed arrays.
      */
     public array $firstCaseNumbers;
 
-    /** How many cases the catalog declares: one more than the last case's number. */
+    /** Total number of localized string cases declared in the catalog. */
     public int $caseCount;
 
-    /** @var array<class-string<LocalizedString>, LocalizedStringMap> By the enum naming the map's texts. */
+    /** @var array<class-string<LocalizedString>, LocalizedStringMap> Maps indexed by their enum class name. */
     private array $mapsByNames;
 
     /**
-     * @param list<LocalizedStringFolder> $folders Where the text enums
-     *     are: each folder's `_enum` folders, but those in a folder that
-     *     is another of them, which is read for itself.
+     * @param list<LocalizedStringFolder> $folders Folders whose `_enum` subdirectories
+     *     are scanned. Subfolders listed as separate entries are skipped here and
+     *     scanned on their own.
      */
     public function __construct(array $folders)
     {
@@ -99,21 +95,21 @@ final readonly class LocalizedStringCatalog
         $this->mapsByNames = $mapsByNames;
     }
 
-    /** The map `$text` is a name of. */
+    /** Returns the map that owns `$text`. */
     public function mapOf(LocalizedString $text): LocalizedStringMap
     {
         return $this->mapsByNames[$text::class];
     }
 
-    /** The map `$name` of the owner `$owner`, or null when no code declares one. */
+    /** Returns the map `$name` for `$owner`, or null if none is declared. */
     public function map(string $owner, string $name): ?LocalizedStringMap
     {
         return $this->maps[$owner][$name] ?? null;
     }
 
     /**
-     * Every text enum in `$folder`'s `_enum` folders, at any depth, in
-     * one walk that leaves out a folder that is another of `$folders`.
+     * Finds every text enum under `$folder`'s `_enum` subdirectories at any depth,
+     * skipping subfolders that belong to other entries in `$folders`.
      *
      * @param list<LocalizedStringFolder> $folders
      *
@@ -123,7 +119,7 @@ final readonly class LocalizedStringCatalog
         LocalizedStringFolder $folder,
         array $folders,
     ): array {
-        $others = [];
+        $others = $folder->skipped;
         foreach ($folders as $other) {
             if ($other->folder !== $folder->folder) {
                 $others[] = $other->folder;

@@ -9,8 +9,8 @@ use ZanHosting\ZanLingo\_interface\LocalizedStringOwner;
 use ZanHosting\ZanLingo\_interface\LocalizedStringPackage;
 
 /**
- * The texts of a package, which ships their words with it: the enum's
- * owner is its package's (LocalizedStringPackage::owner()).
+ * Associates a text enum with a package that ships its own translations; the
+ * enum's owner is taken from `LocalizedStringPackage::owner()`.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class PackageTexts implements LocalizedStringOwner

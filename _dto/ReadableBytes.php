@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace ZanHosting\ZanLingo\_dto;
 
 /**
- * A size in bytes inside a text's bracket, written in the sentence's own
- * language in binary units as ZanLingo::readableBytes() writes it
- * ("1.23 MiB", "1,23 MiB").
+ * A byte count passed into a placeholder, formatted in binary units in the
+ * surrounding sentence's language using `ZanLingo::readableBytes()` ("1.23 MiB", "1,23 MiB").
  */
 final readonly class ReadableBytes
 {

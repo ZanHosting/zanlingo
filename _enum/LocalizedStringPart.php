@@ -5,27 +5,24 @@ declare(strict_types=1);
 namespace ZanHosting\ZanLingo\_enum;
 
 /**
- * Which of a name's texts a row holds, the fourth of a text's scopes after
- * its site, map and name: a plain text, or one of the texts a thing has
- * (a field's label, help and description). Each is a text like any other, with its own
- * placeholders, plural forms and audit. Which a name has is its map's
- * (LocalizedStringMap). Stored as a small integer, its value.
+ * Identifies which text part of an entry a row stores (the fourth scope after
+ * owner, map, and case name): plain text, label, help, or description. Each
+ * part has its own placeholders, plural forms, and translation audit. Stored
+ * as a small integer.
  */
 enum LocalizedStringPart: int
 {
-    /** A plain text: what a map of its own names holds. */
+    /** Plain UI text from a standalone string map. */
     case TEXT = 1;
-    /** What a thing is called: a field's label, an enum case's label. */
+    /** Short display name, such as a field or enum case label. */
     case LABEL = 2;
     /**
-     * A line under a field on a form, written for the person filling it
-     * in: a field's own help, which it has once its English is written.
+     * Optional helper line shown beneath a form field once its English text exists.
      */
     case HELP = 3;
     /**
-     * What a thing is, as the API reference says it: a field's
-     * description, an operation's or a tag's beside its summary. Every
-     * field has one; a field's help can be its description.
+     * API-reference description of a field, operation, or tag. Every field has
+     * one, and a field may reuse its description as form help.
      */
     case DESCRIPTION = 4;
 }

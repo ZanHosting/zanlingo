@@ -11,10 +11,9 @@ use function array_flip;
 use function intdiv;
 
 /**
- * The time zones a person may choose to read times in, by their IANA
- * names ("Europe/Helsinki"), from PHP's own time zone database
- * (DateTimeZone::listIdentifiers()), which the browsers' Intl knows by the
- * same names. This package keeps no list of its own.
+ * Lists IANA time zone names (such as "Europe/Helsinki") directly from PHP's
+ * time zone database (`DateTimeZone::listIdentifiers()`), matching the names
+ * supported by browsers' `Intl` APIs without maintaining a separate list.
  */
 final class TimeZones
 {
@@ -22,7 +21,7 @@ final class TimeZones
     private static ?array $known = null;
 
     /**
-     * Every zone's name, in the database's order (by region, then place).
+     * Returns all time zone names in PHP's database order (region, then city).
      *
      * @return list<string>
      */
@@ -31,7 +30,7 @@ final class TimeZones
         return DateTimeZone::listIdentifiers();
     }
 
-    /** Whether `$name` is one of names(), spelled exactly. */
+    /** Returns true if `$name` matches an entry in `names()` exactly. */
     public static function isKnown(string $name): bool
     {
         self::$known ??= array_flip(self::names());
@@ -39,9 +38,8 @@ final class TimeZones
     }
 
     /**
-     * How far the zone `$name`, one of names(), is from UTC at `$at`, in
-     * minutes: summer time follows the moment's own date, so a summer and
-     * a winter moment in Europe/Helsinki are 180 and 120 minutes ahead.
+     * Returns the UTC offset in minutes for `$name` at `$at`, accounting for
+     * daylight saving time (e.g., 180 in summer and 120 in winter for Europe/Helsinki).
      */
     public static function utcOffsetMinutesAt(string $name, PointInTime $at): int
     {

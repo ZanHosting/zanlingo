@@ -7,15 +7,15 @@ namespace ZanHosting\ZanLingo\_interface;
 use ZanHosting\ZanLingo\_enum\LocalizedStringPart;
 
 /**
- * The attribute that gives a text enum's names other parts than its kind
- * has by default (LocalizedStringMap::declaredBy()): at most one on an
- * enum, a list of its own (Parts) or a common shape by name (FormFields).
+ * Attribute overriding the default parts of a text enum (`LocalizedStringMap::declaredBy()`).
+ * At most one may be applied per enum: either an explicit list (`Parts`) or a
+ * named preset (`FormFields`).
  */
 interface LocalizedStringParts
 {
-    /** @var list<LocalizedStringPart> The parts every name has. */
+    /** @var list<LocalizedStringPart> Required parts present on every entry. */
     public array $parts { get; }
 
-    /** @var list<LocalizedStringPart> The parts a name has only once their English is written. */
+    /** @var list<LocalizedStringPart> Optional parts included only once their English text exists. */
     public array $optional { get; }
 }

@@ -7,8 +7,8 @@ namespace ZanHosting\ZanLingo\_attribute;
 use Attribute;
 
 /**
- * A text with a count: the count fills `{count}` and picks the text's
- * plural form, so it has a row per form its language has.
+ * Marks a text as counted: the count fills `{count}` and selects the plural
+ * form, so translations provide one row per plural category in their language.
  */
 #[Attribute(Attribute::TARGET_CLASS_CONSTANT)]
 final readonly class Counted {}

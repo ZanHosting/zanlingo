@@ -45,45 +45,36 @@ use function strtr;
 use function time;
 
 /**
- * Every text a person reads, in the reader's language: its words come
- * from a store (LocalizedStringStore), a map at a time, and ZanLingo does
- * the rest. A text's words come back with their brackets filled: a count
- * and whole numbers written the reader's way, its plural form picked by
- * the reader's language, or its OTHER form where that one has no words. A
- * text with no words in the reader's language comes back in English,
- * its brackets still filled the reader's way (numbers, dates, money),
- * so a text not yet translated reads as English rather than a code; a
- * text with no English either comes back as its case's name, so a text
- * never written is plain on the page and nothing breaks. The English is
- * for the reader only: what counts a text as missing reads the rows.
- * Dates, times,
- * durations, money and sizes are ZanLingo's own texts (Date, Durations,
- * Money, Bytes), owned by
- * `zanhosting.zanlingo`.
+ * Renders user-facing text in the reader's language. It loads one map at a time
+ * from a `LocalizedStringStore`, selects the appropriate plural form (falling
+ * back to OTHER when missing), and substitutes placeholders formatted for the
+ * reader's locale. Untranslated entries fall back to English (still formatted
+ * for the reader's locale), and entries without English fall back to the enum
+ * case name so pages never break. The English fallback is display-only; audit
+ * tools inspect stored rows directly. Dates, times, durations, money, and sizes
+ * are owned by `zanhosting.zanlingo` (Date, Durations, Money, Bytes).
  */
 final class ZanLingo implements LocalizedStringPackage
 {
-    /** The bracket a text's count goes in; the count also picks the text's plural form. */
+    /** Placeholder replaced by the item count, which also selects the plural form. */
     public const string COUNT_PLACEHOLDER = '{count}';
 
     /**
-     * The key scriptWords() adds to a counted text it hands wholly in
-     * English, holding English's tag: core.js localizedText() then picks
-     * the text's plural form by English's rules.
+     * Metadata key added by `scriptWords()` when a counted text falls back entirely
+     * to English, so client-side `localizedText()` selects plural forms using English rules.
      */
     public const string SCRIPT_PLURAL_LANGUAGE = 'plural_language';
 
     /**
-     * @param LocalizedStringCatalog $catalog The maps of every text ZanLingo
-     *     is asked for, built once.
-     * @param LocalizedStringStore $store Where their words are.
+     * @param LocalizedStringCatalog $catalog Catalog of all text maps, built once.
+     * @param LocalizedStringStore $store Backing store for translated strings.
      */
     public function __construct(
         public readonly LocalizedStringCatalog $catalog,
         private readonly LocalizedStringStore $store,
     ) {}
 
-    /** The owner of ZanLingo's own texts (LocalizedStringMap::packageOwner()). */
+    /** Returns the owner identifier for ZanLingo's built-in texts (`LocalizedStringMap::packageOwner()`). */
     public static function owner(): string
     {
         return LocalizedStringMap::packageOwner(
@@ -92,7 +83,7 @@ final class ZanLingo implements LocalizedStringPackage
         );
     }
 
-    /** Where ZanLingo's own text enums and words are, for a catalog and a file store. */
+    /** Returns the folder descriptor for ZanLingo's built-in text enums and words files. */
     public static function mapFolder(): LocalizedStringFolder
     {
         return new LocalizedStringFolder(
@@ -104,12 +95,10 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * A text in `$language`, its brackets filled: `$part` of it, for a
-     * name that has more than one, or else what the name is called, its
-     * map's first part (a plain text, or an enum case's or a field's
-     * label). A text with a count is given it as `$count`: it fills
-     * `{count}` and picks the plural form. A bracket holding a text is
-     * written in `$language` too.
+     * Renders `$text` in `$language` with placeholders substituted. Uses `$part`
+     * when provided, or the map's primary part (plain text, label, etc.). Passing
+     * `$count` fills `{count}` and selects the plural form. Nested localized values
+     * inside placeholders are rendered in the same `$language`.
      *
      * @param list<PlaceholderValue> $values
      */
@@ -164,10 +153,9 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * The words of `$name`'s `$part` in `$language` for `$count`: its
-     * plural form there, else its OTHER form; null when it has neither.
-     * Only a language a text has no words in at all asks for English, so
-     * a page that lacks nothing reads only its own language's maps.
+     * Looks up `$name`'s `$part` in `$language` for `$count`, falling back to the
+     * OTHER plural form or null if neither exists. Callers only request English
+     * when the target language has no text at all.
      */
     private function formWords(
         LocalizedStringMap $map,
@@ -189,11 +177,9 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * `$text`'s words in `$language` as they are written, its map's first
-     * part, with no brackets filled; null while none are written, never
-     * English in their place. For words kept as data, which must never
-     * keep the English or the case's name text() gives for words not
-     * written yet.
+     * Returns the raw template string for `$text` in `$language` (first part,
+     * no placeholders substituted), or null if untranslated—never falling back
+     * to English or the case name. Use this when storing text as data.
      */
     public function written(
         LocalizedString $text,
@@ -207,7 +193,7 @@ final class ZanLingo implements LocalizedStringPackage
         return $forms[PluralCategory::OTHER->value][$text->name] ?? null;
     }
 
-    /** What one bracket holds, written in `$language`. */
+    /** Formats a single placeholder value in `$language`. */
     private function valueIn(
         int|Verbatim|LocalizedString|LocalizedText|LocalizedSentences|ReadableDate|ReadableTime|ReadableDuration|ReadableMoney|ReadableBytes $value,
         Language $language,
@@ -260,12 +246,8 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * Whether `$text` has `$part`: a part its map gives the name (a map
-     * that lists its cases gives none to the others, and a field whose
-     * help is its description has no help of its own), which a part the
-     * map makes optional (a field's own help) is once its English is
-     * written. A part a name does not have is nothing to draw, never a
-     * missing text.
+     * Returns true if `$text` declares `$part`. Optional parts (such as a field's
+     * own help text) count as present only once their English text exists.
      */
     public function hasPart(
         LocalizedString $text,
@@ -298,9 +280,9 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * Which of the field `$field`'s texts is the help under it on a form:
-     * its description, where its map says its help is its description;
-     * else its own help, once that has English; else null, for none.
+     * Returns which part serves as help text beneath `$field` on a form:
+     * its description if marked `HelpIsDescription`, its own help if English
+     * exists, or null.
      */
     public function helpPart(LocalizedString $field): ?LocalizedStringPart
     {
@@ -315,17 +297,12 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * A text's words in `$language` with its brackets left for the page
-     * scripts to fill: for a text with a count, its words by each plural
-     * form it has a row for, named as Unicode names them ("one",
-     * "other"), which the scripts pick from with Intl.PluralRules, falling
-     * to "other". As text() gives them, a text with no words in
-     * `$language` is in English, and a counted text with no OTHER form
-     * there has English's forms for the ones it lacks; a text with no
-     * English either is its case's name. A counted text wholly in English
-     * says so with SCRIPT_PLURAL_LANGUAGE ("plural_language": "en"), no
-     * plural form's name, so the scripts pick its form by English's rules,
-     * as text() does, and not by the page language's.
+     * Returns `$text` in `$language` with placeholders intact for client-side scripts.
+     * Counted strings return a map of CLDR plural category names (`"one"`, `"other"`)
+     * so scripts can select forms via `Intl.PluralRules`. Missing translations fall
+     * back to English; if a counted string falls back entirely to English,
+     * `SCRIPT_PLURAL_LANGUAGE` (`"plural_language": "en"`) is included so scripts
+     * apply English plural rules.
      *
      * @return string|array<string, string>
      */
@@ -358,8 +335,8 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * A counted text's words in `$language` by each plural form it has a
-     * row for, named as Unicode names them.
+     * Returns a counted string's translations in `$language`, keyed by lowercase
+     * CLDR plural category name.
      *
      * @return array<string, string>
      */
@@ -424,10 +401,9 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * How long a span of seconds is, in its largest whole unit, as
-     * `$language` writes it ("3 days", or "just now" under a second),
-     * counted back from now so months are the calendar's, as the page
-     * scripts write a duration too.
+     * Formats a duration in seconds using its largest whole unit in `$language`
+     * ("3 days", or "just now" under one second), counting back from the current
+     * time so months match calendar lengths (matching the client-side helper).
      */
     public function readableDuration(int $seconds, Language $language): string
     {
@@ -459,11 +435,10 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * An amount of money as `$language` writes it: the amount in its
-     * digits, grouping and decimal mark, with as many decimals as the
-     * currency has (none for the yen), then the currency's ISO 4217 code,
-     * by the language's Money text ("12.00 USD", "12,00 USD", "1,200 JPY").
-     * Never a symbol: a code says which currency, wherever it is read.
+     * Formats an amount of money in `$language` using its digits, grouping, and
+     * decimal mark, with the currency's decimal precision (none for JPY) followed
+     * by its ISO 4217 code ("12.00 USD", "12,00 USD", "1,200 JPY"). Never uses
+     * currency symbols so the code is unambiguous everywhere.
      */
     public function readableMoney(
         ReadableMoney $money,
@@ -489,10 +464,9 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * A size in bytes as `$language` writes it, in binary units: two
-     * decimals under 10, one under 100, none above, and whole bytes as
-     * they are ("1.23 MiB", "1,23 MiB"), by the language's text for its
-     * unit.
+     * Formats a byte count in `$language` using binary units: two decimals below
+     * 10, one below 100, none at or above 100, and none for whole bytes
+     * ("1.23 MiB", "1,23 MiB").
      */
     public function readableBytes(int|float $bytes, Language $language): string
     {
@@ -510,7 +484,7 @@ final class ZanLingo implements LocalizedStringPackage
             $value /= 1024.0;
             $index++;
         }
-        // Whole bytes never take decimals, a reason apart from the default's.
+        // Whole bytes never take fractional digits.
         $decimals = match (true) {
             $index === 0 => 0,
             $value < 10 => 2,
@@ -536,10 +510,9 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * A moment to the minute as `$language` writes it, in UTC ("15 Nov
-     * 2025, 16:29 UTC"); or on the clock `$utcOffsetMinutes` from UTC, its
-     * "UTC" written with the offset ("15 Nov 2025, 18:29 UTC+2"), as
-     * core.js formatTime() writes it, so the one time text serves both.
+     * Formats a timestamp to the minute in `$language`, either in UTC
+     * ("15 Nov 2025, 16:29 UTC") or shifted by `$utcOffsetMinutes`
+     * ("15 Nov 2025, 18:29 UTC+2"), matching `core.js formatTime()`.
      */
     public function readableTime(
         PointInTime $pointInTime,
@@ -591,15 +564,15 @@ final class ZanLingo implements LocalizedStringPackage
             utcOffsetMinutes: $utcOffsetMinutes,
             language: $language,
         );
-        // Every language writes the zone as "UTC"; a time text that does not still says which clock it is on.
+        // Every language labels the zone "UTC"; if a template omits it, append the offset.
         return str_contains(haystack: $words, needle: 'UTC')
             ? preg_replace(pattern: '/UTC/', replacement: $offset, subject: $words, limit: 1)
             : "{$words} {$offset}";
     }
 
     /**
-     * An offset from UTC as it is written everywhere, in `$language`'s
-     * digits: UTC, UTC+1, UTC−7, UTC+5:30 (core.js utcOffsetWords()).
+     * Formats a UTC offset using `$language`'s digits: UTC, UTC+1, UTC−7, UTC+5:30
+     * (matching `core.js utcOffsetWords()`).
      */
     public function utcOffsetWords(
         int $utcOffsetMinutes,
@@ -620,8 +593,8 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * The words of `$map` in `$language`, by part, plural category and
-     * name, as the store holds them; none while it can't read them.
+     * Fetches `$map`'s translations in `$language` keyed by part, plural category,
+     * and case name, returning an empty array if the store cannot be read.
      *
      * @return array<int, array<int, array<string, string>>>
      */

@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace ZanHosting\ZanLingo\_dto;
 
 /**
- * A value shown exactly as it is, the same in every language: a name
- * someone typed, a hostname, an id, a price already written out, words a
- * person stored (a content page, a legal document), a service's own
- * message. Never our own words, which are texts (LocalizedString,
- * LocalizedText), so that every word we write reaches the reader in their
- * language. Wherever words are taken, and inside a text's brackets, a
- * value goes in as one of these.
+ * Wraps text that should appear verbatim in every language: user input,
+ * hostnames, IDs, pre-formatted prices, stored user content, or external service
+ * messages. Never wrap our own UI copy here—use `LocalizedString` or
+ * `LocalizedText` so readers receive it in their language.
  */
 final readonly class Verbatim
 {

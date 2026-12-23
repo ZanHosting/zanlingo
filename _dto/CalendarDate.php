@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ZanHosting\ZanLingo\_dto;
 
-/** A day in one calendar: its year, its month (1 to 12) and its day of the month. */
+/** A calendar date consisting of a year, month (1 to 12), and day of the month. */
 final readonly class CalendarDate
 {
     /** @param int<1, 12> $month */

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace ZanHosting\ZanLingo\_enum;
 
 /**
- * Unicode's plural categories (CLDR): which form of the words a count
- * takes in a language. A text with a count has a row per category its
- * language uses (Language::pluralCategories()), and a text without one has
- * only its OTHER row. Stored as a small integer, its value.
+ * Unicode CLDR plural categories used to select the right wording for a count
+ * in each language. Counted texts have one row per category used by that
+ * language (`Language::pluralCategories()`); uncounted texts use only `OTHER`.
+ * Stored as a small integer.
  */
 enum PluralCategory: int
 {

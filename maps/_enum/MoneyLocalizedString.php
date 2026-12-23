@@ -10,11 +10,11 @@ use ZanHosting\ZanLingo\_enum\QuantityPlaceholder;
 use ZanHosting\ZanLingo\_interface\LocalizedString;
 use ZanHosting\ZanLingo\ZanLingo;
 
-/** How every site writes an amount of money (ZanLingo::readableMoney()). */
+/** Format template for monetary amounts (`ZanLingo::readableMoney()`). */
 #[PackageTexts(ZanLingo::class)]
 enum MoneyLocalizedString implements LocalizedString
 {
-    /** An amount, then its currency's code: "{amount} {currency}". */
+    /** Amount followed by its ISO 4217 currency code: "{amount} {currency}". */
     #[Placeholders(QuantityPlaceholder::AMOUNT, QuantityPlaceholder::CURRENCY)]
     case READABLE_MONEY;
 }

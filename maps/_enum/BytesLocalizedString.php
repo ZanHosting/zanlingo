@@ -10,7 +10,7 @@ use ZanHosting\ZanLingo\_enum\QuantityPlaceholder;
 use ZanHosting\ZanLingo\_interface\LocalizedString;
 use ZanHosting\ZanLingo\ZanLingo;
 
-/** How every site writes a size, in binary units (ZanLingo::readableBytes()), each with its {size}. */
+/** Format strings for binary byte sizes (`ZanLingo::readableBytes()`), each containing `{size}`. */
 #[PackageTexts(ZanLingo::class)]
 enum BytesLocalizedString implements LocalizedString
 {

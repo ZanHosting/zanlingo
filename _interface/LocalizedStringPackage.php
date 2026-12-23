@@ -7,14 +7,14 @@ namespace ZanHosting\ZanLingo\_interface;
 use ZanHosting\ZanLingo\_dto\LocalizedStringFolder;
 
 /**
- * A package that ships texts of its own: the class that names its owner
- * and its folder, which its text enums name in their PackageTexts.
+ * Implemented by a package that ships its own translations, providing the owner
+ * identifier and folder referenced by its `PackageTexts` attributes.
  */
 interface LocalizedStringPackage
 {
-    /** The owner of the package's texts (LocalizedStringMap::packageOwner()). */
+    /** Returns the owner identifier for the package's texts (`LocalizedStringMap::packageOwner()`). */
     public static function owner(): string;
 
-    /** Where the package's text enums and its words files are, for a catalog and a file store. */
+    /** Returns the folder descriptor for the package's text enums and words files. */
     public static function mapFolder(): LocalizedStringFolder;
 }

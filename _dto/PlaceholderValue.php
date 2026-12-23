@@ -8,11 +8,10 @@ use ZanHosting\ZanLingo\_interface\LocalizedString;
 use ZanHosting\ZanLingo\_interface\PlaceholderName;
 
 /**
- * One value for a localized string's bracket: a quantity, written the
- * reader's way (Language::formatInteger()); a value shown as it is, such
- * as a name or an id that must not be grouped (Verbatim); words of our
- * own, a text written in the same language as the sentence around it; or
- * a date, a moment or a duration, also written in the sentence's language.
+ * Holds a single value for a localized string placeholder: an integer formatted
+ * for the reader's locale (`Language::formatInteger()`), a literal value left
+ * unformatted (`Verbatim`, such as a name or ID), a nested localized string, or
+ * a date, timestamp, or duration formatted in the same language.
  */
 final readonly class PlaceholderValue
 {

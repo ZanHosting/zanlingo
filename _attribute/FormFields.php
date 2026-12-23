@@ -9,9 +9,9 @@ use ZanHosting\ZanLingo\_enum\LocalizedStringPart;
 use ZanHosting\ZanLingo\_interface\LocalizedStringParts;
 
 /**
- * The parts of the fields a form draws: each has a label and a
- * description, and its own help under it once that help's English is
- * written (or its description as its help, HelpIsDescription).
+ * Declares standard form-field parts: every field has a label and description,
+ * plus an optional help line shown once its English text exists (or uses its
+ * description as help when marked `HelpIsDescription`).
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class FormFields implements LocalizedStringParts

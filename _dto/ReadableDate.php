@@ -7,10 +7,10 @@ namespace ZanHosting\ZanLingo\_dto;
 use ZanHosting\ZanUtils\_dto\PointInTime;
 
 /**
- * A day inside a text's bracket, written in the sentence's own language,
- * calendar and digits ("15 Nov 2025"), as ZanLingo::readableDate()
- * writes it. An email composed now and written later, in its reader's
- * language, carries its dates as these.
+ * A date passed into a placeholder, formatted in the surrounding sentence's
+ * language, calendar, and digits using `ZanLingo::readableDate()` ("15 Nov 2025").
+ * Emails composed now and rendered later in the recipient's language carry dates
+ * in this form.
  */
 final readonly class ReadableDate
 {

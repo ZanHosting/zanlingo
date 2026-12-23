@@ -7,9 +7,8 @@ namespace ZanHosting\ZanLingo\_dto;
 use ZanHosting\ZanUtils\_dto\PointInTime;
 
 /**
- * A moment to the minute inside a text's bracket, in UTC, written in the
- * sentence's own language ("15 Nov 2025, 16:29 UTC"), as
- * ZanLingo::readableTime() writes it.
+ * A timestamp passed into a placeholder, formatted to the minute in UTC in the
+ * surrounding sentence's language using `ZanLingo::readableTime()` ("15 Nov 2025, 16:29 UTC").
  */
 final readonly class ReadableTime
 {

@@ -7,12 +7,10 @@ namespace ZanHosting\ZanLingo\_interface;
 use UnitEnum;
 
 /**
- * The name of a text a person reads, in a map of its own: each case of an
- * enum that implements this is one text, and the enum's attributes say
- * whose text it is and what it takes (LocalizedStringMap::declaredBy()),
- * which makes its map. Code
- * holds the name, never the words: a store keeps them under the map's
- * scopes and the case's name, and a case's name stands in for its text
- * where the reader's language has no words for it.
+ * Identifies a user-facing localized string. Each case of an implementing enum
+ * represents one string, and its attributes declare the owner, parts, and
+ * placeholders (`LocalizedStringMap::declaredBy()`). Code references enum cases
+ * rather than literal words. A missing translation falls back to English, and a
+ * text with no English falls back to its case name.
  */
 interface LocalizedString extends UnitEnum {}

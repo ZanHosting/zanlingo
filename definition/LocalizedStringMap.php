@@ -26,69 +26,60 @@ use function strlen;
 use function substr;
 
 /**
- * A set of texts read together: whose texts they are (their owner), the
- * enum naming them, the parts each name has and what each text takes.
- * A store holds their words. The enum declares it, by attributes
- * (declaredBy()), and the map's name is the enum's short name without a
- * `LocalizedString` suffix (`SignIn` for SignInLocalizedString,
- * `IssuanceLineField` for IssuanceLineField). Built once, when the worker
- * starts, by LocalizedStringCatalog.
- * An enum that names more than it holds texts for, such as a table's
- * Column enum, of which forms draw a few columns, marks the cases it
- * holds (Localized); every other case of the enum is no text.
- * Every name has each of `parts`; it has one of `optionalParts` once
- * that part's English is written. A field's help is one of three: its
- * description, for a field marked HelpIsDescription; else its own help,
- * once that has English; else none.
+ * Defines a group of related localized strings: owner, backing enum class,
+ * supported parts, and placeholder/plural rules. Attributes on the enum declare
+ * the map (`declaredBy()`), and the map name is the enum's short name without
+ * a `LocalizedString` suffix (e.g., `SignIn` for `SignInLocalizedString`).
+ * Built once at worker startup by `LocalizedStringCatalog`. If an enum marks
+ * specific cases with `Localized`, only those cases are treated as texts.
+ * Every entry has all required `parts`; `optionalParts` apply only once their
+ * English text exists. A field's help text is its description if marked
+ * `HelpIsDescription`, otherwise its own help text if English exists, or none.
  */
 final readonly class LocalizedStringMap
 {
-    /** A package's owner, as a regular expression: its vendor's name, a dot, then its own (`zanhosting.zanlingo`), as packageOwner() makes it. */
+    /** Pattern for a package owner identifier: vendor, dot, package name (e.g., `zanhosting.zanlingo`). */
     public const string PACKAGE_OWNER_PATTERN = '[a-z][a-z0-9]*\\.[a-z][a-z0-9]*';
 
-    /** What an enum of its own texts is named with, which its map's name leaves off. */
+    /** Suffix stripped from standalone text enum names to derive the map name. */
     private const string ENUM_SUFFIX = 'LocalizedString';
 
     /**
-     * Whose texts these are, the first of their scopes: a key the map's
-     * user gives it, such as a site's name, or a package's with its
-     * vendor (`example.package`).
+     * Owner identifier (first scope): an application key (such as a site name)
+     * or a vendor-qualified package key (`example.package`).
      */
     public string $owner;
 
-    /** The map's name, its texts' second scope (`SignIn`). */
+    /** Map name (second scope), such as `SignIn`. */
     public string $name;
 
-    /** @var class-string<LocalizedString> The enum whose cases are this map's names. */
+    /** @var class-string<LocalizedString> Enum whose cases identify this map's texts. */
     public string $names;
 
     /**
-     * @var list<LocalizedStringPart> The parts a name may have, in the
-     *     order a translation tool shows them: those every name has, then the
-     *     optional ones.
+     * @var list<LocalizedStringPart> Parts allowed for entries, in translation-tool
+     *     display order (required parts first, then optional parts).
      */
     public array $parts;
 
-    /** @var list<LocalizedStringPart> The parts a name has only once their English is written. */
+    /** @var list<LocalizedStringPart> Optional parts included only once their English text exists. */
     public array $optionalParts;
 
-    /** @var array<string, LocalizedStringSpec> What each text takes, by case name; a text left out takes nothing. */
+    /** @var array<string, LocalizedStringSpec> Placeholder and plural rules keyed by case name; omitted cases accept nothing. */
     public array $texts;
 
-    /** @var array<string, int> Every case name that is a text: the enum's, or the cases it marks Localized. */
+    /** @var array<string, int> Case names included in this map (all cases, or only those marked `Localized`). */
     public array $caseNames;
 
-    /** @var array<string, true> The case names whose help is their description, as keys. */
+    /** @var array<string, true> Case names whose description serves as their help text, stored as array keys. */
     private array $helpIsDescriptionNames;
 
-    /** What a text this map does not declare takes: nothing. */
+    /** Default spec for undeclared texts (no placeholders, not counted). */
     private LocalizedStringSpec $plain;
 
     /**
-     * The owner of a package's texts: its vendor's name, a dot, then its
-     * own (`zanhosting.zanlingo`). Two packages of two vendors may share a
-     * name, and a package may share an application's site name, so the
-     * vendor keeps their texts apart.
+     * Builds the owner identifier for a package (`vendor.package`, e.g.,
+     * `zanhosting.zanlingo`), preventing collisions between vendors or sites.
      */
     public static function packageOwner(string $vendor, string $package): string
     {
@@ -178,14 +169,11 @@ final readonly class LocalizedStringMap
     }
 
     /**
-     * The map the text enum `$names` declares by its attributes: its owner
-     * (one LocalizedStringOwner); its parts (a LocalizedStringParts, or
-     * else its kind's: a description for a field enum, which describes a
-     * DTO's fields; a plain text for an enum of its own texts, named
-     * `<Map>LocalizedString`; and a label for any other enum, whose cases
-     * are things a page names); and on its cases what each text takes
-     * (Placeholders, Counted), which cases are texts (Localized) and whose
-     * help is their description (HelpIsDescription).
+     * Builds a map definition from the attributes on `$names`: owner
+     * (`LocalizedStringOwner`), parts (`LocalizedStringParts` or kind defaults:
+     * description for field enums, plain text for `<Map>LocalizedString` enums,
+     * label for all others), and per-case attributes (`Placeholders`, `Counted`,
+     * `Localized`, `HelpIsDescription`).
      *
      * @param class-string<LocalizedString> $names
      */
@@ -271,19 +259,19 @@ final readonly class LocalizedStringMap
         );
     }
 
-    /** What the text `$caseName` takes. */
+    /** Returns the placeholder/plural spec for `$caseName`. */
     public function spec(string $caseName): LocalizedStringSpec
     {
         return $this->texts[$caseName] ?? $this->plain;
     }
 
-    /** Whether a name of this map may have `$part`. */
+    /** Returns true if this map allows `$part`. */
     public function hasPart(LocalizedStringPart $part): bool
     {
         return in_array(needle: $part, haystack: $this->parts, strict: true);
     }
 
-    /** Whether a name has `$part` only once its English is written. */
+    /** Returns true if `$part` is optional (requires English text to be active). */
     public function optional(LocalizedStringPart $part): bool
     {
         return in_array(
@@ -293,16 +281,15 @@ final readonly class LocalizedStringMap
         );
     }
 
-    /** Whether the field `$caseName`'s help is its description. */
+    /** Returns true if `$caseName`'s description serves as its help text. */
     public function helpIsDescription(string $caseName): bool
     {
         return isset($this->helpIsDescriptionNames[$caseName]);
     }
 
     /**
-     * The parts the name `$caseName` may have, in the order a translation tool
-     * shows them: every part this map lists, but help where the help is
-     * the description.
+     * Returns the parts supported by `$caseName` in translation-tool display
+     * order, omitting `HELP` when `HelpIsDescription` is set.
      *
      * @return list<LocalizedStringPart>
      */
