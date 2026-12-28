@@ -12,12 +12,12 @@ namespace ZanHosting\ZanLingo\_dto;
 final readonly class ReadableMoney
 {
     /**
-     * @param int $amount A whole number of the currency's minor unit (cents for the dollar, the yen itself for the yen).
+     * @param int $minorUnits A whole number of the currency's minor unit (cents for the dollar, the yen itself for the yen).
      * @param int $minorUnitDigits How many digits of the amount are the minor unit: 2 for the dollar, 0 for the yen.
      * @param string $currencyCode The currency's ISO 4217 letters, such as USD.
      */
     public function __construct(
-        public int $amount,
+        public int $minorUnits,
         public int $minorUnitDigits,
         public string $currencyCode,
     ) {}

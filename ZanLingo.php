@@ -17,17 +17,17 @@ use ZanHosting\ZanLingo\_dto\ReadableTime;
 use ZanHosting\ZanLingo\_dto\Verbatim;
 use ZanHosting\ZanLingo\_enum\DateTimePlaceholder;
 use ZanHosting\ZanLingo\_enum\Language;
-use ZanHosting\ZanLingo\_enum\LocalizedStringPart;
+use ZanHosting\ZanLingo\_enum\LocalizedStringKind;
 use ZanHosting\ZanLingo\_enum\PluralCategory;
 use ZanHosting\ZanLingo\_enum\QuantityPlaceholder;
 use ZanHosting\ZanLingo\_interface\LocalizedString;
 use ZanHosting\ZanLingo\_interface\LocalizedStringPackage;
 use ZanHosting\ZanLingo\_interface\LocalizedStringStore;
-use ZanHosting\ZanLingo\definition\LocalizedStringMap;
-use ZanHosting\ZanLingo\maps\_enum\BytesLocalizedString;
-use ZanHosting\ZanLingo\maps\_enum\DateLocalizedString;
-use ZanHosting\ZanLingo\maps\_enum\DurationsLocalizedString;
-use ZanHosting\ZanLingo\maps\_enum\MoneyLocalizedString;
+use ZanHosting\ZanLingo\definition\LocalizedStringEnumDefinition;
+use ZanHosting\ZanLingo\texts\_enum\BytesLocalizedString;
+use ZanHosting\ZanLingo\texts\_enum\DateLocalizedString;
+use ZanHosting\ZanLingo\texts\_enum\DurationsLocalizedString;
+use ZanHosting\ZanLingo\texts\_enum\MoneyLocalizedString;
 use ZanHosting\ZanUtils\_dto\PointInTime;
 use function abs;
 use function array_map;
@@ -45,7 +45,7 @@ use function strtr;
 use function time;
 
 /**
- * Renders user-facing text in the reader's language. It loads one map at a time
+ * Renders user-facing text in the reader's language. It loads one enum's words at a time
  * from a `LocalizedStringStore`, selects the appropriate plural form (falling
  * back to OTHER when missing), and substitutes placeholders formatted for the
  * reader's locale. Untranslated entries fall back to English (still formatted
@@ -56,17 +56,21 @@ use function time;
  */
 final class ZanLingo implements LocalizedStringPackage
 {
-    /** Placeholder replaced by the item count, which also selects the plural form. */
+    /**
+     * Placeholder replaced by the item count, which also selects the plural form.
+     *
+     * @internal
+     */
     public const string COUNT_PLACEHOLDER = '{count}';
 
     /**
-     * Metadata key added by `scriptWords()` when a counted text falls back entirely
+     * Metadata key added by `browserWords()` when a counted text falls back entirely
      * to English, so client-side `localizedText()` selects plural forms using English rules.
      */
     public const string SCRIPT_PLURAL_LANGUAGE = 'plural_language';
 
     /**
-     * @param LocalizedStringCatalog $catalog Catalog of all text maps, built once.
+     * @param LocalizedStringCatalog $catalog Catalog of the definitions of all text enums, built once.
      * @param LocalizedStringStore $store Backing store for translated strings.
      */
     public function __construct(
@@ -74,29 +78,29 @@ final class ZanLingo implements LocalizedStringPackage
         private readonly LocalizedStringStore $store,
     ) {}
 
-    /** Returns the owner identifier for ZanLingo's built-in texts (`LocalizedStringMap::packageOwner()`). */
-    public static function owner(): string
+    /** Returns the package name for ZanLingo's built-in texts (`LocalizedStringEnumDefinition::packageName()`). */
+    public static function siteOrPackageName(): string
     {
-        return LocalizedStringMap::packageOwner(
+        return LocalizedStringEnumDefinition::packageName(
             vendor: 'zanhosting',
             package: 'zanlingo',
         );
     }
 
     /** Returns the folder descriptor for ZanLingo's built-in text enums and words files. */
-    public static function mapFolder(): LocalizedStringFolder
+    public static function textsFolder(): LocalizedStringFolder
     {
         return new LocalizedStringFolder(
             folder: __DIR__,
             namespace: __NAMESPACE__,
-            words: __DIR__
+            wordsFolder: __DIR__
                 . '/words',
         );
     }
 
     /**
-     * Renders `$text` in `$language` with placeholders substituted. Uses `$part`
-     * when provided, or the map's primary part (plain text, label, etc.). Passing
+     * Renders `$text` in `$language` with placeholders substituted. Uses `$kind`
+     * when provided, or the enum definition's primary kind (plain text, label, etc.). Passing
      * `$count` fills `{count}` and selects the plural form. Nested localized values
      * inside placeholders are rendered in the same `$language`.
      *
@@ -107,15 +111,15 @@ final class ZanLingo implements LocalizedStringPackage
         Language $language,
         ?int $count = null,
         array $values = [],
-        ?LocalizedStringPart $part = null,
+        ?LocalizedStringKind $kind = null,
     ): string {
-        $map = $this->catalog->mapOf(text: $text);
-        $part ??= $map->parts[0];
+        $enumDefinition = $this->catalog->enumDefinitionOf(text: $text);
+        $kind ??= $enumDefinition->kinds[0];
         $words =
             $this->formWords(
-                map: $map,
+                enumDefinition: $enumDefinition,
                 language: $language,
-                part: $part,
+                kind: $kind,
                 name: $text->name,
                 count: $count,
             )
@@ -123,9 +127,9 @@ final class ZanLingo implements LocalizedStringPackage
                 $language === Language::ENGLISH
                     ? null
                     : $this->formWords(
-                        map: $map,
+                        enumDefinition: $enumDefinition,
                         language: Language::ENGLISH,
-                        part: $part,
+                        kind: $kind,
                         name: $text->name,
                         count: $count,
                     )
@@ -153,18 +157,18 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * Looks up `$name`'s `$part` in `$language` for `$count`, falling back to the
+     * Looks up `$name`'s `$kind` in `$language` for `$count`, falling back to the
      * OTHER plural form or null if neither exists. Callers only request English
      * when the target language has no text at all.
      */
     private function formWords(
-        LocalizedStringMap $map,
+        LocalizedStringEnumDefinition $enumDefinition,
         Language $language,
-        LocalizedStringPart $part,
+        LocalizedStringKind $kind,
         string $name,
         ?int $count,
     ): ?string {
-        $forms = $this->mapWords(map: $map, language: $language)[$part->value]
+        $forms = $this->enumWords(enumDefinition: $enumDefinition, language: $language)[$kind->value]
         ?? [];
         $category = $count === null
             ? PluralCategory::OTHER
@@ -177,19 +181,19 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * Returns the raw template string for `$text` in `$language` (first part,
+     * Returns the raw template string for `$text` in `$language` (first kind,
      * no placeholders substituted), or null if untranslated—never falling back
      * to English or the case name. Use this when storing text as data.
      */
-    public function written(
+    public function template(
         LocalizedString $text,
         Language $language,
     ): ?string {
-        $map = $this->catalog->mapOf(text: $text);
-        $forms = $this->mapWords(
-            map: $map,
+        $enumDefinition = $this->catalog->enumDefinitionOf(text: $text);
+        $forms = $this->enumWords(
+            enumDefinition: $enumDefinition,
             language: $language,
-        )[$map->parts[0]->value] ?? [];
+        )[$enumDefinition->kinds[0]->value] ?? [];
         return $forms[PluralCategory::OTHER->value][$text->name] ?? null;
     }
 
@@ -210,7 +214,7 @@ final class ZanLingo implements LocalizedStringPackage
                 language: $language,
                 count: $value->count,
                 values: $value->values,
-                part: $value->part,
+                kind: $value->kind,
             ),
             $value instanceof LocalizedSentences => implode(
                 separator: $language->sentenceSeparator(),
@@ -246,31 +250,31 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * Returns true if `$text` declares `$part`. Optional parts (such as a field's
+     * Returns true if `$text` declares `$kind`. Optional kinds (such as a field's
      * own help text) count as present only once their English text exists.
      */
-    public function hasPart(
+    public function hasKind(
         LocalizedString $text,
-        LocalizedStringPart $part,
+        LocalizedStringKind $kind,
     ): bool {
-        $map = $this->catalog->mapOf(text: $text);
-        $mapGivesIt =
-            $map->hasPart(part: $part)
-            && isset($map->caseNames[$text->name])
+        $enumDefinition = $this->catalog->enumDefinitionOf(text: $text);
+        $definitionGivesIt =
+            $enumDefinition->hasKind(kind: $kind)
+            && isset($enumDefinition->caseNames[$text->name])
             && !(
-                $part === LocalizedStringPart::HELP
-                && $map->helpIsDescription(caseName: $text->name)
+                $kind === LocalizedStringKind::HELP
+                && $enumDefinition->helpIsDescription(caseName: $text->name)
             );
-        if (!$mapGivesIt) {
+        if (!$definitionGivesIt) {
             return false;
         }
-        if (!$map->optional(part: $part)) {
+        if (!$enumDefinition->isOptional(kind: $kind)) {
             return true;
         }
-        $forms = $this->mapWords(
-            map: $map,
+        $forms = $this->enumWords(
+            enumDefinition: $enumDefinition,
             language: Language::ENGLISH,
-        )[$part->value] ?? [];
+        )[$kind->value] ?? [];
         foreach ($forms as $names) {
             if (isset($names[$text->name])) {
                 return true;
@@ -280,25 +284,25 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * Returns which part serves as help text beneath `$field` on a form:
+     * Returns which kind serves as help text beneath `$field` on a form:
      * its description if marked `HelpIsDescription`, its own help if English
      * exists, or null.
      */
-    public function helpPart(LocalizedString $field): ?LocalizedStringPart
+    public function helpKind(LocalizedString $field): ?LocalizedStringKind
     {
-        if ($this->catalog->mapOf(text: $field)->helpIsDescription(
+        if ($this->catalog->enumDefinitionOf(text: $field)->helpIsDescription(
             caseName: $field->name,
         )) {
-            return LocalizedStringPart::DESCRIPTION;
+            return LocalizedStringKind::DESCRIPTION;
         }
-        return $this->hasPart(text: $field, part: LocalizedStringPart::HELP)
-            ? LocalizedStringPart::HELP
+        return $this->hasKind(text: $field, kind: LocalizedStringKind::HELP)
+            ? LocalizedStringKind::HELP
             : null;
     }
 
     /**
      * Returns `$text` in `$language` with placeholders intact for client-side scripts.
-     * Counted strings return a map of CLDR plural category names (`"one"`, `"other"`)
+     * Counted strings return an array keyed by CLDR plural category names (`"one"`, `"other"`)
      * so scripts can select forms via `Intl.PluralRules`. Missing translations fall
      * back to English; if a counted string falls back entirely to English,
      * `SCRIPT_PLURAL_LANGUAGE` (`"plural_language": "en"`) is included so scripts
@@ -306,23 +310,23 @@ final class ZanLingo implements LocalizedStringPackage
      *
      * @return string|array<string, string>
      */
-    public function scriptWords(
+    public function browserWords(
         LocalizedString $text,
         Language $language,
     ): string|array {
-        $map = $this->catalog->mapOf(text: $text);
-        if (!$map->spec(caseName: $text->name)->counted) {
-            // The map's first part, as scriptForms() reads it: a value enum's sentence, such as a voice fallback's, is its label.
+        $enumDefinition = $this->catalog->enumDefinitionOf(text: $text);
+        if (!$enumDefinition->spec(caseName: $text->name)->counted) {
+            // The enum definition's first kind, as scriptForms() reads it: a value enum's sentence, such as a voice fallback's, is its label.
             return $this->text(text: $text, language: $language);
         }
         $words = $this->scriptForms(
-            map: $map,
+            enumDefinition: $enumDefinition,
             language: $language,
             name: $text->name,
         );
         if (!isset($words['other']) && $language !== Language::ENGLISH) {
             $english = $this->scriptForms(
-                map: $map,
+                enumDefinition: $enumDefinition,
                 language: Language::ENGLISH,
                 name: $text->name,
             );
@@ -341,14 +345,14 @@ final class ZanLingo implements LocalizedStringPackage
      * @return array<string, string>
      */
     private function scriptForms(
-        LocalizedStringMap $map,
+        LocalizedStringEnumDefinition $enumDefinition,
         Language $language,
         string $name,
     ): array {
-        $forms = $this->mapWords(
-            map: $map,
+        $forms = $this->enumWords(
+            enumDefinition: $enumDefinition,
             language: $language,
-        )[LocalizedStringPart::TEXT->value] ?? [];
+        )[LocalizedStringKind::TEXT->value] ?? [];
         $words = [];
         foreach (PluralCategory::cases() as $category) {
             if (isset($forms[$category->value][$name])) {
@@ -359,7 +363,7 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * A day as `$language` writes it, in its calendar and digits ("15 Nov
+     * A day as `$language` writes it, in its calendar and digits ("Nov 15,
      * 2025"): in UTC, or on the clock `$utcOffsetMinutes` from it.
      */
     public function readableDate(
@@ -451,7 +455,7 @@ final class ZanLingo implements LocalizedStringPackage
                 QuantityPlaceholder::AMOUNT->holding(
                     value: new Verbatim(
                         value: $language->formatDecimal(
-                            minorUnits: $money->amount,
+                            minorUnits: $money->minorUnits,
                             decimals: $money->minorUnitDigits,
                         ),
                     ),
@@ -511,8 +515,8 @@ final class ZanLingo implements LocalizedStringPackage
 
     /**
      * Formats a timestamp to the minute in `$language`, either in UTC
-     * ("15 Nov 2025, 16:29 UTC") or shifted by `$utcOffsetMinutes`
-     * ("15 Nov 2025, 18:29 UTC+2"), matching `core.js formatTime()`.
+     * ("Nov 15, 2025, 16:29 UTC") or shifted by `$utcOffsetMinutes`
+     * ("Nov 15, 2025, 18:29 UTC+2").
      */
     public function readableTime(
         PointInTime $pointInTime,
@@ -571,8 +575,7 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * Formats a UTC offset using `$language`'s digits: UTC, UTC+1, UTC−7, UTC+5:30
-     * (matching `core.js utcOffsetWords()`).
+     * Formats a UTC offset using `$language`'s digits: UTC, UTC+1, UTC−7, UTC+5:30.
      */
     public function utcOffsetWords(
         int $utcOffsetMinutes,
@@ -593,20 +596,20 @@ final class ZanLingo implements LocalizedStringPackage
     }
 
     /**
-     * Fetches `$map`'s translations in `$language` keyed by part, plural category,
+     * Fetches `$enumDefinition`'s translations in `$language` keyed by kind, plural category,
      * and case name, returning an empty array if the store cannot be read.
      *
      * @return array<int, array<int, array<string, string>>>
      */
-    private function mapWords(
-        LocalizedStringMap $map,
+    private function enumWords(
+        LocalizedStringEnumDefinition $enumDefinition,
         Language $language,
     ): array {
         return (
-            $this->store->mapWords(
+            $this->store->enumWords(
                 language: $language,
-                owner: $map->owner,
-                map: $map->name,
+                siteOrPackageName: $enumDefinition->siteOrPackageName,
+                enumName: $enumDefinition->enumName,
             ) ?? []
         );
     }

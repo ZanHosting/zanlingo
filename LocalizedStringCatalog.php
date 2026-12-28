@@ -12,8 +12,7 @@ use RecursiveIteratorIterator;
 use SplFileInfo;
 use ZanHosting\ZanLingo\_dto\LocalizedStringFolder;
 use ZanHosting\ZanLingo\_interface\LocalizedString;
-use ZanHosting\ZanLingo\definition\LocalizedStringMap;
-use function count;
+use ZanHosting\ZanLingo\definition\LocalizedStringEnumDefinition;
 use function enum_exists;
 use function in_array;
 use function is_subclass_of;
@@ -25,10 +24,10 @@ use function strlen;
 use function substr;
 
 /**
- * Discovers every localized string map declared by enums in the given folders
- * (`LocalizedStringMap::declaredBy()`). Scans every `_enum` directory at any
+ * Discovers the definition of every localized string enum in the given folders
+ * (`LocalizedStringEnumDefinition::declaredBy()`). Scans every `_enum` directory at any
  * depth (just like TableCatalog discovers tables) so no separate registry can
- * drift out of sync. Built once at worker startup; duplicate owner/map names
+ * drift out of sync. Built once at worker startup; two definitions with the same site or package name and enum name
  * throw immediately.
  */
 final readonly class LocalizedStringCatalog
@@ -36,23 +35,11 @@ final readonly class LocalizedStringCatalog
     /** Subdirectory containing text enums, matched at any depth. */
     private const string ENUM_FOLDER = '/_enum/';
 
-    /** @var array<string, array<string, LocalizedStringMap>> Maps indexed by owner, then map name, sorted alphabetically. */
-    public array $maps;
+    /** @var array<string, array<string, LocalizedStringEnumDefinition>> Enum definitions indexed by site or package name, then enum name, sorted alphabetically. */
+    public array $enumDefinitions;
 
-    /**
-     * @var array<string, array<string, int>> Starting case index for each map,
-     *     keyed by owner and map name. Every case in the catalog receives a
-     *     sequential integer starting at 0 in `$maps` and `caseNames` order,
-     *     allowing callers (such as translation audits) to track per-case data
-     *     in compact integer-indexed arrays.
-     */
-    public array $firstCaseNumbers;
-
-    /** Total number of localized string cases declared in the catalog. */
-    public int $caseCount;
-
-    /** @var array<class-string<LocalizedString>, LocalizedStringMap> Maps indexed by their enum class name. */
-    private array $mapsByNames;
+    /** @var array<class-string<LocalizedString>, LocalizedStringEnumDefinition> Enum definitions indexed by their enum class name. */
+    private array $definitionsByEnumClass;
 
     /**
      * @param list<LocalizedStringFolder> $folders Folders whose `_enum` subdirectories
@@ -61,50 +48,40 @@ final readonly class LocalizedStringCatalog
      */
     public function __construct(array $folders)
     {
-        $maps = [];
-        $mapsByNames = [];
+        $definitions = [];
+        $definitionsByEnumClass = [];
         foreach ($folders as $folder) {
-            foreach (self::enumsIn(folder: $folder, folders: $folders) as $names) {
-                $map = LocalizedStringMap::declaredBy(names: $names);
-                $other = $maps[$map->owner][$map->name] ?? null;
+            foreach (self::enumsIn(folder: $folder, folders: $folders) as $enumClass) {
+                $enumDefinition = LocalizedStringEnumDefinition::declaredBy(enumClass: $enumClass);
+                $other = $definitions[$enumDefinition->siteOrPackageName][$enumDefinition->enumName] ?? null;
                 if ($other !== null) {
                     throw new LogicException(
-                        message: "Two maps are named '{$map->name}' with the owner {$map->owner}: {$names} and {$other->names}.",
+                        message: "Two enum definitions are named '{$enumDefinition->enumName}' with the site or package name {$enumDefinition->siteOrPackageName}: {$enumClass} and {$other->enumClass}.",
                     );
                 }
-                $maps[$map->owner][$map->name] = $map;
-                $mapsByNames[$names] = $map;
+                $definitions[$enumDefinition->siteOrPackageName][$enumDefinition->enumName] = $enumDefinition;
+                $definitionsByEnumClass[$enumClass] = $enumDefinition;
             }
         }
-        ksort(array: $maps);
-        foreach ($maps as &$ownersMaps) {
-            ksort(array: $ownersMaps);
+        ksort(array: $definitions);
+        foreach ($definitions as &$definitionsOfOne) {
+            ksort(array: $definitionsOfOne);
         }
-        unset($ownersMaps);
-        $firstCaseNumbers = [];
-        $caseCount = 0;
-        foreach ($maps as $owner => $ownersMaps) {
-            foreach ($ownersMaps as $name => $map) {
-                $firstCaseNumbers[$owner][$name] = $caseCount;
-                $caseCount += count(value: $map->caseNames);
-            }
-        }
-        $this->firstCaseNumbers = $firstCaseNumbers;
-        $this->caseCount = $caseCount;
-        $this->maps = $maps;
-        $this->mapsByNames = $mapsByNames;
+        unset($definitionsOfOne);
+        $this->enumDefinitions = $definitions;
+        $this->definitionsByEnumClass = $definitionsByEnumClass;
     }
 
-    /** Returns the map that owns `$text`. */
-    public function mapOf(LocalizedString $text): LocalizedStringMap
+    /** Returns the enum definition that holds `$text`. */
+    public function enumDefinitionOf(LocalizedString $text): LocalizedStringEnumDefinition
     {
-        return $this->mapsByNames[$text::class];
+        return $this->definitionsByEnumClass[$text::class];
     }
 
-    /** Returns the map `$name` for `$owner`, or null if none is declared. */
-    public function map(string $owner, string $name): ?LocalizedStringMap
+    /** Returns the enum definition `$enumName` for `$siteOrPackageName`, or null if none is declared. */
+    public function enumDefinition(string $siteOrPackageName, string $enumName): ?LocalizedStringEnumDefinition
     {
-        return $this->maps[$owner][$name] ?? null;
+        return $this->enumDefinitions[$siteOrPackageName][$enumName] ?? null;
     }
 
     /**
@@ -119,7 +96,7 @@ final readonly class LocalizedStringCatalog
         LocalizedStringFolder $folder,
         array $folders,
     ): array {
-        $others = $folder->skipped;
+        $others = $folder->skippedFolders;
         foreach ($folders as $other) {
             if ($other->folder !== $folder->folder) {
                 $others[] = $other->folder;

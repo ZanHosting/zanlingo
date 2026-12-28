@@ -1,7 +1,7 @@
 <?php
 
-// zanhosting.zanlingo's words in de, generated: never edited by hand. By owner,
-// map, part, form and name. Parts: 1 text, 2 label, 3 help, 4 description.
+// zanhosting.zanlingo's words in de, generated: never edited by hand. By site or package name,
+// enum name, kind, form and case name. Kinds: 1 text, 2 label, 3 help, 4 description.
 // Forms (Unicode CLDR plural categories): 1 zero, 2 one, 3 two, 4 few,
 // 5 many, 6 other.
 

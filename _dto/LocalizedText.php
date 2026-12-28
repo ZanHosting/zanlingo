@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace ZanHosting\ZanLingo\_dto;
 
-use ZanHosting\ZanLingo\_enum\LocalizedStringPart;
+use ZanHosting\ZanLingo\_enum\LocalizedStringKind;
 use ZanHosting\ZanLingo\_interface\LocalizedString;
 
 /**
  * References a localized string along with its count, placeholder values, or a
- * secondary part (such as a field's help text). Strings without parameters can
+ * secondary kind (such as a field's help text). Strings without parameters can
  * be passed directly as their `LocalizedString` enum case.
  */
 final readonly class LocalizedText
@@ -19,6 +19,6 @@ final readonly class LocalizedText
         public LocalizedString $text,
         public ?int $count = null,
         public array $values = [],
-        public ?LocalizedStringPart $part = null,
+        public ?LocalizedStringKind $kind = null,
     ) {}
 }

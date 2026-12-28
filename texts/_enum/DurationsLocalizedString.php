@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ZanHosting\ZanLingo\maps\_enum;
+namespace ZanHosting\ZanLingo\texts\_enum;
 
 use ZanHosting\ZanLingo\_attribute\Counted;
 use ZanHosting\ZanLingo\_attribute\PackageTexts;

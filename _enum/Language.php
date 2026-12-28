@@ -26,6 +26,7 @@ use const STR_PAD_LEFT;
  * `hreflang` does not accept UN M.49 region codes (`es-419`). Each case carries
  * its CLDR plural rules, integer formatting, text direction, and calendar.
  * Which of these languages a site renders its pages in is up to the site.
+ * Languages can be added in any version, so a `match` on them needs a default.
  */
 enum Language: int implements SameInEveryLanguage
 {
@@ -187,8 +188,8 @@ enum Language: int implements SameInEveryLanguage
         };
     }
 
-    /** Autonym displayed in language pickers (identical across all locales, not a localized string). */
-    public function ownName(): string
+    /** The language's name in itself, as a language picker lists it: the same in every language, so no localized string. */
+    public function label(): string
     {
         return match ($this) {
             self::ENGLISH => 'English',
@@ -214,12 +215,6 @@ enum Language: int implements SameInEveryLanguage
             self::ITALIAN => 'Italiano',
             self::KOREAN => '한국어',
         };
-    }
-
-    /** Its own name, as a form's choice of languages lists it. */
-    public function label(): string
-    {
-        return $this->ownName();
     }
 
     public function direction(): TextDirection

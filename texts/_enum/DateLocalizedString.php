@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace ZanHosting\ZanLingo\maps\_enum;
+namespace ZanHosting\ZanLingo\texts\_enum;
 
 use ZanHosting\ZanLingo\_attribute\PackageTexts;
 use ZanHosting\ZanLingo\_attribute\Placeholders;
@@ -18,7 +18,7 @@ use ZanHosting\ZanLingo\ZanLingo;
 #[PackageTexts(ZanLingo::class)]
 enum DateLocalizedString implements LocalizedString
 {
-    /** Date formatted from `{day}`, `{month_name}` or `{month_number}`, and `{year}` ("15 Nov 2025"). */
+    /** Date formatted from `{day}`, `{month_name}` or `{month_number}`, and `{year}` ("Nov 15, 2025"). */
     #[Placeholders(
         DateTimePlaceholder::DAY,
         DateTimePlaceholder::MONTH_NAME,
@@ -26,7 +26,7 @@ enum DateLocalizedString implements LocalizedString
         DateTimePlaceholder::YEAR,
     )]
     case READABLE_DATE;
-    /** Timestamp formatted to the minute from `{date}`, `{hour}`, and `{minute}` in UTC ("15 Nov 2025, 16:29 UTC"). */
+    /** Timestamp formatted to the minute from `{date}`, `{hour}`, and `{minute}` in UTC ("Nov 15, 2025, 16:29 UTC"). */
     #[Placeholders(DateTimePlaceholder::DATE, DateTimePlaceholder::HOUR, DateTimePlaceholder::MINUTE)]
     case READABLE_TIME;
     case MONTH_1;

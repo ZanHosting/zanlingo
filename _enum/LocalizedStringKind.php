@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace ZanHosting\ZanLingo\_enum;
 
 /**
- * Identifies which text part of an entry a row stores (the fourth scope after
- * owner, map, and case name): plain text, label, help, or description. Each
- * part has its own placeholders, plural forms, and translation audit. Stored
+ * Identifies which text kind of an entry a row stores (the fourth scope after
+ * site or package name, enum definition, and case name): plain text, label, help, or description. Each
+ * kind has its own placeholders, plural forms, and translation audit. Stored
  * as a small integer.
+ * Kinds can be added in any version, so a `match` on them needs a default.
  */
-enum LocalizedStringPart: int
+enum LocalizedStringKind: int
 {
-    /** Plain UI text from a standalone string map. */
+    /** Plain UI text, from an enum that only holds texts. */
     case TEXT = 1;
     /** Short display name, such as a field or enum case label. */
     case LABEL = 2;

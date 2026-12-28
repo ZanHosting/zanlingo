@@ -1,6 +1,6 @@
 {
   "name": "zanhosting/zanlingo",
-  "description": "Localization for PHP: word maps, CLDR plural rules, placeholders, and number, date, and money formatting.",
+  "description": "Localization for PHP: translated texts, CLDR plural rules, placeholders, and number, date, and money formatting.",
   "homepage": "https://zanhosting.com/",
   "type": "library",
   "license": "Apache-2.0",
@@ -12,18 +12,15 @@
   ],
   "require": {
     "php": ">=8.5",
-    "zanhosting/zanutils": "^0.1"
+    "zanhosting/zanutils": "self.version"
   },
   "autoload": {
     "psr-4": {
       "ZanHosting\\ZanLingo\\": ""
     }
   },
-  "extra": {
-    "branch-alias": {
-      "dev-main": "0.1.x-dev"
-    }
-  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
   "config": {
     "sort-packages": true
   }

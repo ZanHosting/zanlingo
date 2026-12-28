@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ZanHosting\ZanLingo\_dto;
 
-use ZanHosting\ZanLingo\definition\LocalizedStringMap;
+use ZanHosting\ZanLingo\definition\LocalizedStringEnumDefinition;
 use function str_starts_with;
 
 /**
@@ -19,16 +19,16 @@ final readonly class LocalizedStringFolder
     public function __construct(
         public string $folder,
         public string $namespace,
-        public ?string $words = null,
+        public ?string $wordsFolder = null,
         /** @var list<string> Subdirectories skipped when scanning this folder, formatted like `$folder`. */
-        public array $skipped = [],
+        public array $skippedFolders = [],
     ) {}
 
-    /** Returns true if `$map`'s enum belongs to this folder's namespace. */
-    public function holds(LocalizedStringMap $map): bool
+    /** Returns true if `$enumDefinition`'s enum belongs to this folder's namespace. */
+    public function holds(LocalizedStringEnumDefinition $enumDefinition): bool
     {
         return str_starts_with(
-            haystack: $map->names,
+            haystack: $enumDefinition->enumClass,
             needle: "{$this->namespace}\\",
         );
     }

@@ -15,6 +15,7 @@ use function min;
  * Calendar used by a language when displaying web dates: Solar Hijri for
  * Persian, Buddhist year for Thai, and Gregorian for all other languages.
  * Days are calculated in UTC.
+ * Calendars can be added in any version, so a `match` on them needs a default.
  */
 enum Calendar
 {

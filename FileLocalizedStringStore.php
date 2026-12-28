@@ -12,8 +12,8 @@ use function is_file;
 /**
  * Stores the translations shipped with a standalone package: one PHP file per
  * language in its `words` folder (`<tag>.php`, such as `en.php` or `zh-Hans.php`),
- * each returning `[owner => [map => [part => [form => [name => words]]]]]` keyed
- * by part and plural form enum values. Exported from the application's database
+ * each returning `[site or package name => [enum name => [kind => [form => [case name => words]]]]]` keyed
+ * by kind and plural form enum values. Exported from the application's database
  * rows—never edited by hand. Each file is required once per worker and cached in
  * OPcache across workers. Missing files or missing entries fall back to English
  * (`en.php`).
@@ -26,13 +26,13 @@ final class FileLocalizedStringStore implements LocalizedStringStore
      */
     private array $files = [];
 
-    /** @param list<LocalizedStringFolder> $folders Package folders, including ZanLingo::mapFolder(). */
+    /** @param list<LocalizedStringFolder> $folders Package folders, including ZanLingo::textsFolder(). */
     public function __construct(private readonly array $folders) {}
 
-    public function mapWords(
+    public function enumWords(
         Language $language,
-        string $owner,
-        string $map,
+        string $siteOrPackageName,
+        string $enumName,
     ): array {
         $files =
             $this->files[$language->value] ??=
@@ -40,8 +40,8 @@ final class FileLocalizedStringStore implements LocalizedStringStore
                     language: $language,
                 );
         foreach ($files as $words) {
-            if (isset($words[$owner][$map])) {
-                return $words[$owner][$map];
+            if (isset($words[$siteOrPackageName][$enumName])) {
+                return $words[$siteOrPackageName][$enumName];
             }
         }
         return [];
@@ -66,13 +66,17 @@ final class FileLocalizedStringStore implements LocalizedStringStore
         return $files;
     }
 
-    /** Returns the path to `$folder`'s words file for `$language`, or null if the folder has no words directory. */
+    /**
+     * Returns the path to `$folder`'s words file for `$language`, or null if the folder has no words directory.
+     *
+     * @internal
+     */
     public static function wordsFile(
         LocalizedStringFolder $folder,
         Language $language,
     ): ?string {
-        return $folder->words === null
+        return $folder->wordsFolder === null
             ? null
-            : "{$folder->words}/{$language->tag()}.php";
+            : "{$folder->wordsFolder}/{$language->tag()}.php";
     }
 }
