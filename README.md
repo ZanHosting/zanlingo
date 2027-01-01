@@ -46,6 +46,8 @@ echo $lingo->text(
 // "3 days"
 ```
 
+The result is plain text. Neither the words nor the placeholder values are escaped for HTML, so a page that shows them must escape the result, for example with `htmlspecialchars()`.
+
 ### Formatting dates, times, durations, money, and byte sizes
 
 ```php
